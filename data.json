@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-16T12:26:03.388Z",
+  "updatedAt": "2026-11-30T10:56:09.816Z",
   "extraMonths": [],
   "workouts": [
     {
@@ -1690,6 +1690,26 @@
       "duration": "",
       "distance": null,
       "calories": 345,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35jwpyve72",
+      "date": "2026-11-30",
+      "type": "strength",
+      "name": "胸部训练",
+      "duration": "",
+      "distance": null,
+      "calories": 134,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35k6sgx2ls",
+      "date": "2026-11-30",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 277,
       "status": "completed"
     }
   ],
