@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T10:56:14.119Z",
+  "updatedAt": "2026-11-30T11:01:57.318Z",
   "extraMonths": [],
   "workouts": [
     {
@@ -1690,6 +1690,126 @@
       "duration": "",
       "distance": null,
       "calories": 345,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35qn8g8vvg",
+      "date": "2026-11-17",
+      "type": "hyrox",
+      "name": "HYROX",
+      "duration": "",
+      "distance": null,
+      "calories": 229,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35rf3as4nv",
+      "date": "2026-11-17",
+      "type": "recovery",
+      "name": "八段锦",
+      "duration": "",
+      "distance": null,
+      "calories": 123,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35pjnjjdcy",
+      "date": "2026-11-18",
+      "type": "cardio",
+      "name": "战绳",
+      "duration": "",
+      "distance": null,
+      "calories": 236,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35q0jt9mmp",
+      "date": "2026-11-18",
+      "type": "strength",
+      "name": "胸部训练",
+      "duration": "",
+      "distance": null,
+      "calories": 154,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35oml78isd",
+      "date": "2026-11-20",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 290,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35o2ap34nm",
+      "date": "2026-11-23",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 330,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35mtgsizg0",
+      "date": "2026-11-24",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 207,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35mcuo4kzt",
+      "date": "2026-11-25",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 242,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35nkt1uoco",
+      "date": "2026-11-25",
+      "type": "strength",
+      "name": "背部训练",
+      "duration": "",
+      "distance": null,
+      "calories": 147,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35lye9ba4r",
+      "date": "2026-11-26",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 274,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35ljnpz19v",
+      "date": "2026-11-27",
+      "type": "strength",
+      "name": "臀腿训练",
+      "duration": "",
+      "distance": null,
+      "calories": 157,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx35ky9cgdj0",
+      "date": "2026-11-28",
+      "type": "cardio",
+      "name": "爬坡",
+      "duration": "",
+      "distance": null,
+      "calories": 339,
       "status": "completed"
     },
     {
