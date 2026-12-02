@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T11:02:01.182Z",
+  "updatedAt": "2026-12-02T13:04:24.842Z",
   "extraMonths": [],
   "workouts": [
     {
@@ -1830,6 +1830,46 @@
       "duration": "",
       "distance": null,
       "calories": 277,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx650djff124",
+      "date": "2026-12-01",
+      "type": "recovery",
+      "name": "瑜伽",
+      "duration": "",
+      "distance": null,
+      "calories": 163,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx650p5hrv1u",
+      "date": "2026-12-01",
+      "type": "hyrox",
+      "name": "HYROX",
+      "duration": "",
+      "distance": null,
+      "calories": 208,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx64zhoo2i5k",
+      "date": "2026-12-02",
+      "type": "cardio",
+      "name": "战绳",
+      "duration": "",
+      "distance": null,
+      "calories": 202,
+      "status": "completed"
+    },
+    {
+      "id": "w-mx64zx55r2ik",
+      "date": "2026-12-02",
+      "type": "strength",
+      "name": "背部训练",
+      "duration": "",
+      "distance": null,
+      "calories": 172,
       "status": "completed"
     }
   ],
