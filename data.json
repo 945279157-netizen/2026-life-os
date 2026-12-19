@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T13:04:31.838Z",
+  "updatedAt": "2026-12-19T05:30:13.248Z",
   "extraMonths": [],
   "workouts": [
     {
@@ -1870,6 +1870,76 @@
       "duration": "",
       "distance": null,
       "calories": 172,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtylnd4d6hf",
+      "date": "2026-12-03",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 256,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtykc4nbjh4",
+      "date": "2026-12-04",
+      "type": "cardio",
+      "name": "bodycombat",
+      "duration": "",
+      "distance": null,
+      "calories": 283,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtyl6t0a0rq",
+      "date": "2026-12-04",
+      "type": "strength",
+      "name": "臀腿训练",
+      "duration": "",
+      "distance": null,
+      "calories": 144,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtyjecgvcb2",
+      "date": "2026-12-06",
+      "type": "cardio",
+      "name": "游泳",
+      "duration": "",
+      "distance": null,
+      "calories": 274,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtyivrhiyxg",
+      "date": "2026-12-07",
+      "type": "strength",
+      "name": "背部训练",
+      "duration": "",
+      "distance": null,
+      "calories": 129,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtyhzqppbjk",
+      "date": "2026-12-09",
+      "type": "strength",
+      "name": "臀腿训练",
+      "duration": "",
+      "distance": null,
+      "calories": 161,
+      "status": "completed"
+    },
+    {
+      "id": "w-mxtyhe2zu4lo",
+      "date": "2026-12-16",
+      "type": "strength",
+      "name": "胸肩训练",
+      "duration": "",
+      "distance": null,
+      "calories": 119,
       "status": "completed"
     }
   ],
