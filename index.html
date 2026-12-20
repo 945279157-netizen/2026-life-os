@@ -68,7 +68,7 @@ button{font:inherit}
 .filter.on{background:#17191f;color:#fff;border-color:#17191f}
 .week,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
 .week{text-align:center;color:#999;font-size:11px;margin-bottom:6px}
-.day{min-height:118px;background:#fafbfc;border:1px solid transparent;border-radius:10px;padding:7px;font-size:12px;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
+.day{min-height:118px;height:auto;background:#fafbfc;border:1px solid transparent;border-radius:10px;padding:7px;font-size:12px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;overflow:visible}
 .day:hover{border-color:var(--ac);transform:translateY(-1px)}
 .day.empty{background:transparent;cursor:default}.day.empty:hover{transform:none;border-color:transparent}
 .day.blank{cursor:default;background:#fafbfc}.day.blank:hover{transform:none;border-color:#eceef2}
@@ -91,7 +91,7 @@ button{font:inherit}
 .daytip b{display:block;font-size:13px;margin-bottom:5px}
 .daytip span{display:block;color:#c9ccd4}
 .daytip u{display:block;text-decoration:none;color:var(--ac-2);margin-top:5px;font-weight:600}
-.chip{display:block;padding:5px 6px;margin-top:5px;border-radius:6px;font-size:9px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:block;padding:5px 6px;margin-top:5px;border-radius:6px;font-size:9px;line-height:1.35;white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .chip.plan{background:#fff!important;border:1px dashed #cfd3db;color:#9298a4!important}
 .chip.faded{opacity:.25}
 .day .kcal{margin-top:auto;padding-top:6px;font-size:9px;color:#9298a4;font-weight:600}
@@ -104,6 +104,8 @@ button{font:inherit}
 .goal .g-target{font-size:40px;font-weight:800;letter-spacing:-1.4px;line-height:1;margin:6px 0 0;background:linear-gradient(120deg,var(--ac),#c9a96e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .goal .g-now{margin-top:16px;padding-top:14px;border-top:1px solid var(--ac-s);font-size:12px;color:#8a8f99;display:flex;justify-content:space-between;gap:10px}
 .goal .g-now b{color:#17191f}
+.goal .g-now>span{display:flex;flex-direction:column;gap:3px}
+.goal .g-current-meta,.goal-asof{font-size:10px;color:#a2a6af;font-weight:400}
 .list div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0f1f3;font-size:12px}
 .list div:last-child{border-bottom:0}.list b{font-size:13px}
 .lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
@@ -226,10 +228,15 @@ button{font:inherit}
   .card{padding:18px}
   .main{padding:12px}
   .top h1{font-size:24px}
-  .days,.week{gap:4px}
-  .day{min-height:96px;padding:4px;border-radius:8px}
-  .chip{font-size:8px;padding:3px;white-space:normal;word-break:break-all;margin-top:3px}
-  .day .kcal,.day .todo{font-size:8px}
+  .week{display:none}
+  .days{grid-template-columns:1fr;gap:6px}
+  .day.empty,.day.blank{display:none}
+  .day{min-height:0;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;column-gap:8px;padding:8px;border-radius:9px}
+  .day>b{grid-column:1;grid-row:1;padding-top:4px}
+  .chip,.day .kcal,.day .todo{grid-column:2}
+  .chip{font-size:10px;padding:5px 7px;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
+  .day .kcal{font-size:9px;margin-top:4px;padding-top:0}
+  .day .todo{font-size:9px}
   .hl-top{align-items:flex-start}
   .hl-date{font-size:15px}
   .hl-summary{font-size:18px;line-height:1.5;margin-top:9px}
@@ -294,9 +301,9 @@ button{font:inherit}
         <div class="filters" id="homeFilters"></div>
         <div class="legend"><span>训练强度</span><i style="background:#fafbfc;border-color:#e8e9ed"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><span>低 → 高</span></div>
       </div>
-      <div class="week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
-      <div class="days" id="homeDays"></div>
-      <div class="note">色块深浅代表当天训练强度（有热量数据时按 kcal，没有时按训练次数分档）。鼠标悬停看当天概要，点击查看完整详情。</div>
+      <div class="calendar-grid"><div class="week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+        <div class="days" id="homeDays"></div></div>
+      <div class="note">每项训练会显示名称和已记录指标；多练日期自动展开。手机端按训练日列表展示，点击可查看完整详情。</div>
     </div>
     <div>
       <div class="card goal" id="goalCard"></div>
@@ -328,10 +335,10 @@ button{font:inherit}
       <div class="month-nav" id="pageMonthNav"></div>
     </div>
     <div class="filters" id="pageFilters"></div>
-    <div class="week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
-    <div class="days" id="pageDays"></div>
+    <div class="calendar-grid"><div class="week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+      <div class="days" id="pageDays"></div></div>
     <div class="legend" style="margin-top:14px"><span>训练强度</span><i style="background:#fafbfc;border-color:#e8e9ed"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><span>低 → 高</span></div>
-    <div class="note">一天多练会全部展开显示，不会折叠成「+N」。色块越深代表当天训练强度越高。</div>
+    <div class="note">每项训练会显示名称和已记录指标；多练日期自动展开。手机端按训练日列表展示，点击可查看完整详情。</div>
   </div>
   <div class="card" style="margin-top:14px">
     <h2>本月训练类型分布</h2>
@@ -1432,9 +1439,8 @@ function byDate(list){
 }
 function chipText(w){
   const t = TYPES[w.type];
-  let s = t.emoji + " " + w.name;
-  if(w.distance) s += " " + w.distance + "km";
-  return s;
+  const details = metricTags(w);
+  return t.emoji + " " + w.name + (details.length ? " · " + details.join(" · ") : "");
 }
 function metricTags(w){
   const out = [];
@@ -1734,12 +1740,19 @@ function metricCards(s, withTop){
     '<div class="metric"><small>' + c[0] + '</small><strong>' + c[1] + '</strong><em>' + c[2] + '</em></div>').join("");
 }
 
+function goalMeasurement(g){
+  if(g.current) return null;
+  const field = /体脂/.test(g.metric) ? "fat" : (/体重/.test(g.metric) ? "weight" : null);
+  if(!field) return null;
+  return bodyData.slice().filter(b => b[field] != null && b[field] !== "")
+    .sort((a,b) => a.date < b.date ? 1 : -1)[0] || null;
+}
 function goalCurrent(g){
   if(g.current) return g.current;
-  const latest = bodyData.slice().sort((a,b) => a.date < b.date ? 1 : -1)[0];
+  const latest = goalMeasurement(g);
   if(latest){
-    if(/体脂/.test(g.metric) && latest.fat != null && latest.fat !== "") return latest.fat + "%";
-    if(/体重/.test(g.metric) && latest.weight != null && latest.weight !== "") return latest.weight + " kg";
+    if(/体脂/.test(g.metric)) return latest.fat + "%";
+    if(/体重/.test(g.metric)) return latest.weight + " kg";
   }
   return g.note || "当前数据待记录";
 }
@@ -1763,13 +1776,14 @@ function renderGoal(el){
     return;
   }
   const gap = goalGap(g);
+  const measurement = goalMeasurement(g);
   el.innerHTML =
     '<div class="card-head"><div class="g-label">' + monthLabel + '</div>' +
       '<button class="mini" onclick="openGoalEdit(\'' + g.id + '\')">编辑目标</button></div>' +
     '<div class="g-metric">' + g.metric + '</div>' +
     '<div class="g-target">' + g.target + '</div>' +
     (gap ? '<div class="g-gap">距目标 <b>' + gap + '</b></div>' : '') +
-    '<div class="g-now"><span>当前</span><b>' + goalCurrent(g) + '</b>' +
+    '<div class="g-now"><span>当前' + (measurement ? '<small class="g-current-meta">测于 ' + mdLabel(measurement.date) + '</small>' : '') + '</span><b>' + goalCurrent(g) + '</b>' +
       '<button class="mini" onclick="openBodyEdit()">更新</button></div>';
 }
 
@@ -2087,9 +2101,12 @@ function renderBody(){
 }
 function renderGoals(){
   renderGoal($("goalCard2"));
-  $("goalRows").innerHTML = goalData.map(g =>
-    '<tr><td><b>' + fullMonthLabel(g.month) + '</b></td><td>' + g.metric + '</td><td><b>' + g.target +
-    '</b></td><td>' + goalCurrent(g) + '</td><td>' + (goalGap(g) || "—") + '</td></tr>').join("");
+  $("goalRows").innerHTML = goalData.map(g => {
+    const measurement = goalMeasurement(g);
+    return '<tr><td><b>' + fullMonthLabel(g.month) + '</b></td><td>' + g.metric + '</td><td><b>' + g.target +
+    '</b></td><td>' + goalCurrent(g) + (measurement ? '<br><small class="goal-asof">测于 ' + mdLabel(measurement.date) + '</small>' : '') +
+    '</td><td>' + (goalGap(g) || "—") + '</td></tr>';
+  }).join("");
 }
 function renderPR(){
   const done = workoutData.filter(isDone);
