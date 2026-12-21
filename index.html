@@ -128,6 +128,17 @@ button{font:inherit}
 .dist .dl{display:flex;justify-content:space-between;margin-bottom:6px}
 .dist .track{height:7px;background:#f0f1f4;border-radius:99px;overflow:hidden}
 .dist .track i{display:block;height:100%;border-radius:99px}
+.year-banner{background:linear-gradient(135deg,#fff 0%,#f7f3ff 58%,#eef2ff 100%);border-color:var(--ac-s)}
+.year-top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.year-eyebrow{font-size:11px;letter-spacing:2px;color:var(--ac-d);font-weight:800}
+.year-top h2{font-size:25px;margin:7px 0 5px}
+.year-top p{margin:0;color:#747988;font-size:13px;line-height:1.7}
+.year-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.year-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.year-highlight{border:1px solid #eeeaf6;border-radius:13px;background:#fcfbff;padding:14px}
+.year-highlight small{display:block;color:#9298a4;font-size:11px}
+.year-highlight b{display:block;font-size:18px;margin:6px 0 3px;color:#292b33}
+.year-highlight span{font-size:11px;color:#818692}
 .up div{padding:10px 0;border-bottom:1px solid #eee;font-size:12px;display:flex;justify-content:space-between;gap:10px}
 .up div:last-child{border-bottom:0}
 .rec{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #f0f1f3;font-size:12px;flex-wrap:wrap}
@@ -216,6 +227,8 @@ button{font:inherit}
   .top{flex-direction:column}.top-right{align-items:flex-start;text-align:left;flex-direction:row;width:100%;justify-content:space-between;align-items:center}
   .quote{display:none}
   .hl-items{grid-template-columns:1fr}
+  .year-layout{grid-template-columns:1fr!important}
+  .year-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
   .metrics{grid-template-columns:1fr 1fr}
@@ -237,6 +250,9 @@ button{font:inherit}
   .chip{font-size:10px;padding:5px 7px;white-space:normal;overflow-wrap:anywhere;margin-top:3px}
   .day .kcal{font-size:9px;margin-top:4px;padding-top:0}
   .day .todo{font-size:9px}
+  .year-top h2{font-size:21px}
+  .year-top .btn{width:100%}
+  .year-highlights{grid-template-columns:1fr}
   .hl-top{align-items:flex-start}
   .hl-date{font-size:15px}
   .hl-summary{font-size:18px;line-height:1.5;margin-top:9px}
@@ -410,15 +426,29 @@ button{font:inherit}
 
 <!-- ============ 年度总结 ============ -->
 <div class="view" id="year">
-  <div class="card">
-    <h2>2026 年度总结</h2>
-    <div class="metrics" id="yearMetrics" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="card year-banner">
+    <div class="year-top">
+      <div><div class="year-eyebrow">2026 · FITNESS RECAP</div><h2>这一年，动出自己的节奏。</h2><p id="yearHeadline"></p></div>
+      <button class="btn" onclick="openYearReport()">✦ 生成年度分享图</button>
+    </div>
+    <div class="metrics year-metrics" id="yearMetrics"></div>
     <div class="note" id="yearNote"></div>
   </div>
+  <div class="layout year-layout">
+    <div class="card">
+      <h2>月度训练节奏</h2>
+      <div class="dist" id="yearMonths"></div>
+      <div class="note">月份按训练次数对比；正在进行的月份会标为「截至目前」。</div>
+    </div>
+    <div class="card">
+      <h2>训练结构</h2>
+      <div class="dist" id="yearTypes"></div>
+      <div class="note">按训练类别归档，展示次数与占比。</div>
+    </div>
+  </div>
   <div class="card" style="margin-top:14px">
-    <h2>月度轨迹</h2>
-    <div class="dist" id="yearMonths"></div>
-    <div class="note">等 7–12 月的数据积累起来，这里会长成一条真正的成长曲线。</div>
+    <h2>年度高光</h2>
+    <div class="year-highlights" id="yearHighlights"></div>
   </div>
 </div>
 
@@ -2133,24 +2163,65 @@ function renderPR(){
   $("prList").innerHTML = items.map(i =>
     '<div class="metric"><small>' + i[0] + '</small><strong>' + i[1] + '</strong><em>' + i[2] + '</em></div>').join("");
 }
+function yearAnalysis(){
+  const done = workoutData.filter(w => isDone(w) && w.date.startsWith("2026-"));
+  const grouped = byDate(done);
+  const dayCounts = Object.keys(grouped).map(date => ({date:date,count:grouped[date].length}));
+  const maxDay = Math.max.apply(null, dayCounts.map(d => d.count)) || 0;
+  const topDates = dayCounts.filter(d => d.count === maxDay).map(d => d.date);
+  const months = allMonths().filter(m => m.startsWith("2026-")).slice().sort();
+  const monthly = months.map(m => ({m:m,s:stats(m)}));
+  const maxMonth = monthly.slice().sort((a,b) => b.s.sessions - a.s.sessions)[0] || null;
+  const categories = typeCounts(done).map(c => ({
+    type:c.type,count:c.count,pct:done.length ? Math.round(c.count / done.length * 100) : 0
+  })).sort((a,b) => b.count - a.count);
+  const dates = done.map(w => w.date).sort();
+  return {
+    done:done,
+    days:new Set(done.map(w => w.date)).size,
+    sessions:done.length,
+    kcal:done.reduce((s,w) => s + (w.calories||0), 0),
+    distance:Math.round(done.reduce((s,w) => s + (w.distance||0), 0) * 100) / 100,
+    start:dates[0] || "",
+    end:dates[dates.length-1] || "",
+    monthly:monthly,
+    maxMonth:maxMonth,
+    categories:categories,
+    maxDay:maxDay,
+    topDates:topDates
+  };
+}
 function renderYear(){
-  const done = workoutData.filter(isDone);
-  const days = new Set(done.map(w => w.date)).size;
-  const kcal = done.reduce((s,w) => s + (w.calories||0), 0);
-  const dist = Math.round(done.reduce((s,w) => s + (w.distance||0), 0) * 100) / 100;
+  const y = yearAnalysis();
+  const topType = y.categories[0];
+  const period = y.start ? mdLabel(y.start) + "–" + mdLabel(y.end) : "暂无训练记录";
+  $("yearHeadline").textContent = y.sessions
+    ? "留下 " + y.sessions + " 次训练，覆盖 " + y.days + " 个训练日。记录区间 " + period + "。"
+    : "每一次开始，都是年度故事的第一笔。";
   $("yearMetrics").innerHTML = [
-    ["累计训练天数", days + " 天", "2026 全年"],
-    ["累计训练次数", done.length + " 次", "2026 全年"],
-    ["累计消耗热量", num(kcal) + " kcal", "已记录训练"],
-    ["累计跑步距离", dist + " km", "已记录训练"]
+    ["训练次数", y.sessions + " 次", "按已完成记录统计"],
+    ["训练日", y.days + " 天", "同一天多练按 1 天计"],
+    ["已记录热量", num(y.kcal) + " kcal", "未填热量不计入"],
+    ["跑步距离", y.distance + " km", "已记录跑步里程"]
   ].map(c => '<div class="metric"><small>' + c[0] + '</small><strong>' + c[1] + '</strong><em>' + c[2] + '</em></div>').join("");
-  $("yearNote").textContent = "档案从 " + fullMonthLabel(allMonths().slice(-1)[0]) + " 开始记录。数据会随每一次训练录入自动累加。";
-  const months = allMonths().slice().sort();
-  const rows = months.map(m => ({m:m, s:stats(m)}));
-  const max = Math.max.apply(null, rows.map(r => r.s.sessions)) || 1;
-  $("yearMonths").innerHTML = rows.map(r =>
-    '<div><div class="dl"><span>' + fullMonthLabel(r.m) + '</span><b>' + r.s.sessions + ' 次 · ' + num(r.s.calories) + ' kcal</b></div>' +
-    '<div class="track"><i style="width:' + Math.max(2, r.s.sessions/max*100) + '%;background:var(--ac)"></i></div></div>').join("");
+  $("yearNote").textContent = "统计只纳入 2026 年已完成训练；12 月为进行中月份，数据截至 " + (y.end ? mdLabel(y.end) : "暂无") + "。";
+  const max = Math.max.apply(null, y.monthly.map(r => r.s.sessions)) || 1;
+  $("yearMonths").innerHTML = y.monthly.length ? y.monthly.map(r =>
+    '<div><div class="dl"><span>' + monthLabel(r.m) + (r.m === currentMonthKey() ? ' <small>截至目前</small>' : '') +
+    '</span><b>' + r.s.sessions + ' 次 · ' + r.s.days + ' 天</b></div>' +
+    '<div class="track"><i style="width:' + Math.max(2, r.s.sessions/max*100) + '%;background:var(--ac)"></i></div></div>').join("")
+    : '<div class="empty-tip">暂无月度记录</div>';
+  $("yearTypes").innerHTML = y.categories.length ? y.categories.map(c => {
+    const t = TYPES[c.type];
+    return '<div><div class="dl"><span>' + t.emoji + ' ' + t.label + '</span><b>' + c.count + ' 次 · ' + c.pct + '%</b></div>' +
+      '<div class="track"><i style="width:' + c.pct + '%;background:' + t.fg + '"></i></div></div>';
+  }).join("") : '<div class="empty-tip">暂无训练类型数据</div>';
+  const peak = y.topDates.length ? y.topDates.map(mdLabel).join("、") : "—";
+  $("yearHighlights").innerHTML = [
+    ["最活跃月份", y.maxMonth ? monthLabel(y.maxMonth.m) : "—", y.maxMonth ? y.maxMonth.s.sessions + " 次训练 · " + y.maxMonth.s.days + " 个训练日" : "暂无数据"],
+    ["单日最多训练", y.maxDay ? y.maxDay + " 次" : "—", y.maxDay ? peak : "暂无数据"],
+    ["最常见训练", topType ? TYPES[topType.type].label : "—", topType ? topType.count + " 次 · 占 " + topType.pct + "%" : "暂无数据"]
+  ].map(c => '<div class="year-highlight"><small>' + c[0] + '</small><b>' + c[1] + '</b><span>' + c[2] + '</span></div>').join("");
 }
 
 /* ---------- 当天详情 ---------- */
@@ -2902,7 +2973,116 @@ function drawReport(ctx, W, key, styleId){
   return y;
 }
 
+function drawYearReport(ctx,W,styleId){
+  REPORT_THEME_ACTIVE = REPORT_STYLES[styleId] || REPORT_STYLES.soft;
+  const t = REPORT_THEME_ACTIVE, a = yearAnalysis();
+  const P = 46, IW = W - P*2;
+  let y = 58;
+  const period = a.start ? mdLabel(a.start) + "—" + mdLabel(a.end) : "暂无记录";
+  ctx.textAlign = "left";
+  ctx.fillStyle = t.gold; ctx.font = F(15,800);
+  ctx.fillText("LIFE OS  /  YEAR IN MOTION",P,y); y += 34;
+  ctx.fillStyle = t.ink; ctx.font = F(48,900);
+  ctx.fillText("2026 运动年报",P,y+39); y += 58;
+  ctx.fillStyle = t.muted; ctx.font = F(16,500);
+  ctx.fillText("把每一次训练，留下来。",P,y); y += 34;
+
+  const heroH = 166;
+  card(ctx,P,y,IW,heroH);
+  ctx.fillStyle = t.muted; ctx.font = F(13,800);
+  ctx.fillText("YOUR YEAR IN MOTION",P+24,y+34);
+  ctx.fillStyle = t.accent; ctx.font = F(78,900);
+  ctx.fillText(String(a.sessions),P+22,y+119);
+  ctx.fillStyle = t.ink; ctx.font = F(22,700);
+  ctx.fillText("次训练",P+220,y+91);
+  ctx.fillStyle = t.text; ctx.font = F(16,500);
+  ctx.fillText("分布在 " + a.days + " 个训练日",P+220,y+122);
+  ctx.textAlign = "right"; ctx.fillStyle = t.muted; ctx.font = F(13,600);
+  ctx.fillText("记录区间  " + period,P+IW-24,y+34); ctx.textAlign = "left";
+  y += heroH + 16;
+
+  const cellW = (IW-12)/2, cellH = 104;
+  const cells = [["训练日",a.days + " 天"],["训练热量",num(a.kcal) + " kcal"],
+    ["跑步里程",a.distance + " km"],["训练类别",a.categories.length + " 类"]];
+  cells.forEach((c,i) => {
+    const x = P + (i%2)*(cellW+12), cy = y + Math.floor(i/2)*(cellH+12);
+    card(ctx,x,cy,cellW,cellH);
+    ctx.fillStyle = t.muted; ctx.font = F(14,600); ctx.fillText(c[0],x+18,cy+34);
+    ctx.fillStyle = t.ink; ctx.font = F(27,800); ctx.fillText(c[1],x+18,cy+76);
+  });
+  y += cellH*2 + 12 + 16;
+
+  const monthRows = a.monthly;
+  const monthH = 72 + Math.max(1,monthRows.length)*42;
+  card(ctx,P,y,IW,monthH);
+  reportSectionTitle(ctx,"月度训练节奏",P+24,y+40,1);
+  if(monthRows.length){
+    const max = Math.max.apply(null,monthRows.map(r => r.s.sessions)) || 1;
+    const labelX = P+26, trackX = P+112, trackW = IW-286, rightX = P+IW-24;
+    monthRows.forEach((r,i) => {
+      const ly = y+70+i*42, month = Number(r.m.slice(5,7)) + "月";
+      ctx.fillStyle = t.text; ctx.font = F(15,600); ctx.fillText(month,labelX,ly+10);
+      ctx.fillStyle = t.track; rr(ctx,trackX,ly,trackW,10,5); ctx.fill();
+      const grad = ctx.createLinearGradient(trackX,ly,trackX+trackW,ly);
+      grad.addColorStop(0,t.accent); grad.addColorStop(1,t.accent2);
+      ctx.fillStyle = grad; rr(ctx,trackX,ly,Math.max(5,trackW*r.s.sessions/max),10,5); ctx.fill();
+      ctx.textAlign = "right"; ctx.fillStyle = t.ink; ctx.font = F(14,700);
+      ctx.fillText(r.s.sessions + " 次  ·  " + r.s.days + " 天",rightX,ly+10); ctx.textAlign = "left";
+    });
+  }else{
+    ctx.fillStyle = t.muted; ctx.font = F(15,400); ctx.fillText("暂无月度训练数据",P+26,y+80);
+  }
+  y += monthH + 16;
+
+  const typeRows = a.categories;
+  const typeH = 72 + Math.max(1,typeRows.length)*42;
+  card(ctx,P,y,IW,typeH);
+  reportSectionTitle(ctx,"训练结构",P+24,y+40,2);
+  if(typeRows.length){
+    const typeX = P+26, trackX = P+166, trackW = IW-340, rightX = P+IW-24;
+    typeRows.forEach((c,i) => {
+      const ly = y+70+i*42, kind = TYPES[c.type];
+      ctx.fillStyle = t.text; ctx.font = F(14,600);
+      ctx.fillText(kind.emoji + " " + kind.label,typeX,ly+10);
+      ctx.fillStyle = t.track; rr(ctx,trackX,ly,trackW,10,5); ctx.fill();
+      ctx.fillStyle = reportCategoryColor(t,kind);
+      rr(ctx,trackX,ly,Math.max(5,trackW*c.count/(a.sessions||1)),10,5); ctx.fill();
+      ctx.textAlign = "right"; ctx.fillStyle = t.ink; ctx.font = F(14,700);
+      ctx.fillText(c.count + " 次  ·  " + c.pct + "%",rightX,ly+10); ctx.textAlign = "left";
+    });
+  }else{
+    ctx.fillStyle = t.muted; ctx.font = F(15,400); ctx.fillText("暂无训练类型数据",P+26,y+80);
+  }
+  y += typeH + 16;
+
+  const topMonth = a.maxMonth, topType = a.categories[0];
+  const dates = a.topDates.length ? a.topDates.map(mdLabel).join("、") : "—";
+  const highlightH = 174;
+  card(ctx,P,y,IW,highlightH);
+  reportSectionTitle(ctx,"年度高光",P+24,y+40,3);
+  const highlights = [
+    ["最活跃月份",topMonth ? monthLabel(topMonth.m) : "—",topMonth ? topMonth.s.sessions + " 次训练" : "暂无数据"],
+    ["单日最多",a.maxDay ? a.maxDay + " 次" : "—",a.maxDay ? dates : "暂无数据"],
+    ["最常练类型",topType ? TYPES[topType.type].label : "—",topType ? topType.count + " 次" : "暂无数据"]
+  ];
+  const highlightW = (IW-28)/3;
+  highlights.forEach((item,i) => {
+    const x = P+24+i*(highlightW+14);
+    ctx.fillStyle = t.muted; ctx.font = F(12,500); ctx.fillText(item[0],x,y+78);
+    ctx.fillStyle = t.ink; ctx.font = F(20,800); ctx.fillText(item[1],x,y+111);
+    ctx.fillStyle = t.text; ctx.font = F(13,500); ctx.fillText(item[2],x,y+139);
+  });
+  y += highlightH + 18;
+  ctx.textAlign = "center"; ctx.fillStyle = t.muted; ctx.font = F(13,500);
+  ctx.fillText("截至 " + (a.end ? mdLabel(a.end) : "目前") + " · 热量按已记录数据汇总",W/2,y+4);
+  ctx.fillStyle = t.gold; ctx.font = F(14,700);
+  ctx.fillText("2026 LIFE OS  ·  每一次完成都值得记住",W/2,y+31);
+  ctx.textAlign = "left";
+  return y+46;
+}
+
 let reportKey = "";
+let reportMode = "month";
 function paintReportBackground(ctx,W,H,t){
   const bg = ctx.createLinearGradient(0,0,W,H);
   bg.addColorStop(0,t.bg[0]); bg.addColorStop(.55,t.bg[1]); bg.addColorStop(1,t.bg[2]);
@@ -2952,15 +3132,16 @@ function setReportStyle(id){
   renderReport();
 }
 function renderReport(){
+  const annual = reportMode === "year";
   const key = reportKey || activeMonth;
-  $("reportBody").innerHTML = reportStyleButtons() + '<div class="loading">月报生成中…</div>';
+  $("reportBody").innerHTML = reportStyleButtons() + '<div class="loading">' + (annual ? "年度分享图生成中…" : "月报生成中…") + '</div>';
   setTimeout(() => {
     try{
       const W = 750, S = 2, t = REPORT_STYLES[reportStyle];
       const big = document.createElement("canvas");
       big.width = W*S; big.height = 5000*S;
       const bc = big.getContext("2d"); bc.scale(S,S);
-      const endY = drawReport(bc, W, key, reportStyle);
+      const endY = annual ? drawYearReport(bc,W,reportStyle) : drawReport(bc,W,key,reportStyle);
       const H = Math.ceil(endY + 34);
 
       const out = document.createElement("canvas");
@@ -2971,9 +3152,9 @@ function renderReport(){
 
       const url = out.toDataURL("image/png");
       $("reportBody").innerHTML = reportStyleButtons() +
-        '<img id="reportImg" src="' + url + '" alt="' + fullMonthLabel(key) + t.name + '运动月报">' +
+        '<img id="reportImg" src="' + url + '" alt="' + (annual ? "2026 年度健身分享图" : fullMonthLabel(key) + t.name + "运动月报") + '">' +
         '<div class="report-actions">' +
-          '<a class="btn" download="LifeOS_' + key.replace("-","_") + '_' + t.name + '_运动月报.png" href="' + url + '">保存图片</a>' +
+          '<a class="btn" download="' + (annual ? "LifeOS_2026_年度健身分享" : "LifeOS_" + key.replace("-","_") + "_" + t.name + "_运动月报") + '.png" href="' + url + '">保存图片</a>' +
           '<button class="btn ghost" onclick="closeModal(\'reportModal\')">关闭</button>' +
         '</div>' +
         '<p class="report-hint">可切换5种风格；手机上长按图片即可保存到相册</p>';
@@ -2983,7 +3164,14 @@ function renderReport(){
   }, 30);
 }
 function openReport(){
+  reportMode = "month";
   reportKey = activeMonth;
+  $("reportModal").classList.add("show");
+  renderReport();
+}
+function openYearReport(){
+  reportMode = "year";
+  reportKey = "2026";
   $("reportModal").classList.add("show");
   renderReport();
 }
